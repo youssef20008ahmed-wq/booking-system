@@ -1,0 +1,125 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brooklyn Barbershop Qatar | احجز موعدك</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Montserrat:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Cairo,system-ui,sans-serif;background:#080808;color:#f5f5f5}
+.hero{padding:56px 20px 28px;text-align:center;background:radial-gradient(ellipse at top,#2a2110,#080808 70%)}
+h1{font-family:Montserrat;letter-spacing:6px;margin:0;font-size:44px}
+.sub{color:#d4af37;letter-spacing:8px;font-family:Montserrat;font-weight:600;margin-top:6px}
+.meta{color:#aaa;margin-top:14px;font-size:15px}
+.wrap{max-width:560px;margin:auto;padding:14px 18px 40px}
+h2{font-size:19px;margin:26px 0 12px}
+.svc{display:flex;justify-content:space-between;align-items:center;background:#141414;border:1px solid #262626;border-radius:16px;padding:18px;margin:10px 0;cursor:pointer;transition:.15s}
+.svc:hover{border-color:#555}.svc.sel{border-color:#d4af37;background:#1c180d}
+.svc .en{color:#888;font-size:13px;font-family:Montserrat}
+.price{color:#d4af37;font-weight:900;font-size:19px;white-space:nowrap}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.day{min-width:74px;text-align:center;background:#141414;border:1px solid #262626;border-radius:14px;padding:12px 6px;cursor:pointer}
+.day.sel{border-color:#d4af37;background:#1c180d}.day b{display:block;font-size:18px}.day span{color:#999;font-size:13px}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.slot{background:#141414;border:1px solid #262626;border-radius:12px;padding:12px 4px;text-align:center;cursor:pointer;font-family:Montserrat;font-weight:600}
+.slot.sel{border-color:#d4af37;background:#d4af37;color:#000}
+.slot.taken{opacity:.3;text-decoration:line-through;cursor:not-allowed}
+input{width:100%;padding:15px;border-radius:12px;border:1px solid #2c2c2c;background:#141414;color:#fff;font-size:16px;font-family:Cairo;margin:6px 0}
+button{width:100%;padding:18px;margin-top:20px;border:0;border-radius:14px;background:#d4af37;color:#000;font-size:18px;font-weight:900;font-family:Cairo;cursor:pointer}
+button:disabled{opacity:.4}
+.done{text-align:center;padding:40px 10px}.done .ref{font-family:Montserrat;font-size:34px;color:#d4af37;font-weight:800;letter-spacing:3px}
+.owner{position:fixed;bottom:14px;left:14px;background:#1a1a1a;border:1px solid #333;color:#ccc;border-radius:999px;padding:10px 18px;font-size:14px;cursor:pointer;font-family:Cairo}
+.stat{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.stat div{background:#141414;border:1px solid #262626;border-radius:14px;padding:16px;text-align:center}
+.stat b{font-size:24px;color:#d4af37;display:block}.stat span{color:#999;font-size:13px}
+.bk{background:#141414;border:1px solid #262626;border-radius:14px;padding:14px 16px;margin:10px 0}
+.bk .row{display:flex;justify-content:space-between;align-items:center}
+.bk small{color:#999}.bk .acts button{width:auto;padding:8px 16px;margin:8px 0 0 6px;font-size:14px}
+.bk .acts .cancel{background:#2a2a2a;color:#eee}
+.tag{font-size:12px;padding:3px 10px;border-radius:999px;background:#23351f;color:#9ed08a}
+.tag.done2{background:#1d2b3a;color:#8ab8d0}.tag.cancelled{background:#3a1d1d;color:#d08a8a}
+footer{text-align:center;color:#666;padding:20px;font-size:14px}
+</style></head><body>
+<div id="app"></div>
+<button class="owner" onclick="showOwner()">لوحة المحل</button>
+<script>
+let services=[],selSvc=null,selDate=null,selTime=null,pin=sessionStorage.getItem('pin')||'';
+const app=document.getElementById('app');
+const fmtD=d=>d.toISOString().slice(0,10);
+async function init(){services=await(await fetch('/api/services')).json();selSvc=services[0];renderBooking();}
+function days(){const out=[];const names=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+ for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()+i);out.push({date:fmtD(d),name:i==0?'اليوم':names[d.getDay()],num:d.getDate()});}return out;}
+async function renderBooking(){
+ selDate=selDate||fmtD(new Date());
+ const slots=await(await fetch('/api/slots?date='+selDate)).json();
+ app.innerHTML=`
+ <div class="hero"><h1>BROOKLYN</h1><div class="sub">BARBERSHOP QATAR</div>
+ <div class="meta">السد، الدوحة · يوميًا 11 صباحًا – 1:30 بعد منتصف الليل · 6007 7887</div></div>
+ <div class="wrap">
+ <h2>اختر الخدمة</h2>
+ ${services.map(s=>`<div class="svc ${selSvc.id==s.id?'sel':''}" onclick="pickSvc('${s.id}')">
+   <div><b>${s.ar}</b><div class="en">${s.en} · ${s.mins} min</div></div>
+   <div class="price">${s.price} ر.ق</div></div>`).join('')}
+ <h2>اختر اليوم</h2>
+ <div class="days">${days().map(d=>`<div class="day ${selDate==d.date?'sel':''}" onclick="pickDay('${d.date}')"><span>${d.name}</span><b>${d.num}</b></div>`).join('')}</div>
+ <h2>اختر الوقت</h2>
+ <div class="slots">${slots.map(s=>`<div class="slot ${s.taken?'taken':''} ${selTime==s.time?'sel':''}" ${s.taken?'':`onclick="pickTime('${s.time}')"`}>${s.time}</div>`).join('')}</div>
+ <h2>بياناتك</h2>
+ <input id="name" placeholder="الاسم"><input id="phone" placeholder="رقم الموبايل" inputmode="tel">
+ <button id="go" onclick="book()" ${selTime?'':'disabled'}>تأكيد الحجز ${selTime?'· '+selSvc.ar+' '+selTime:''}</button>
+ </div><footer>Brooklyn Barbershop · Al Sadd, Doha</footer>`;
+}
+function pickSvc(id){selSvc=services.find(s=>s.id==id);renderBooking();}
+function pickDay(d){selDate=d;selTime=null;renderBooking();}
+function pickTime(t){selTime=t;renderBooking();}
+async function book(){
+ const name=document.getElementById('name').value.trim(),phone=document.getElementById('phone').value.trim();
+ if(!name||!phone)return alert('اكتب الاسم ورقم الموبايل');
+ const r=await fetch('/api/book',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({service:selSvc.id,date:selDate,time:selTime,name,phone})});
+ const d=await r.json();
+ if(!r.ok)return alert(d.error=='slot taken'?'الميعاد ده اتحجز، اختر وقت تاني':'حصل خطأ، حاول تاني');
+ app.innerHTML=`<div class="wrap"><div class="done"><div style="font-size:56px">✓</div>
+ <h2>تم تأكيد حجزك يا ${name}</h2><div class="ref">${d.ref}</div>
+ <p>${d.service} · ${d.date} · الساعة ${d.time}<br>الإجمالي ${d.price} ر.ق يدفع في المحل</p>
+ <button onclick="selTime=null;renderBooking()">حجز آخر</button></div></div>`;
+}
+async function showOwner(){
+ const st=await(await fetch('/api/pin-status')).json();
+ if(!st.set){app.innerHTML=`<div class="wrap"><h2>إعداد لوحة المحل</h2>
+  <p style="color:#aaa">حدد كود PIN من 4 أرقام على الأقل. الكود ده بتاع صاحب المحل بس، وبيه يفتح اللوحة ويشوف الحجوزات.</p>
+  <input id="newpin" placeholder="كود جديد" inputmode="numeric">
+  <button onclick="setPin()">حفظ الكود وفتح اللوحة</button>
+  <button style="background:#2a2a2a;color:#eee" onclick="renderBooking()">رجوع للحجز</button></div>`;return;}
+ if(!pin){app.innerHTML=`<div class="wrap"><h2>لوحة المحل</h2>
+  <input id="pin" placeholder="كود PIN" inputmode="numeric">
+  <button onclick="login()">دخول</button>
+  <button style="background:#2a2a2a;color:#eee" onclick="renderBooking()">رجوع للحجز</button></div>`;return;}
+ renderDash();
+}
+async function setPin(){const p=document.getElementById('newpin').value.trim();
+ const r=await fetch('/api/pin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:p})});
+ if(r.ok){pin=p;sessionStorage.setItem('pin',p);renderDash();}else alert('الكود قصير، 4 أرقام على الأقل');}
+function login(){pin=document.getElementById('pin').value.trim();sessionStorage.setItem('pin',pin);renderDash();}
+async function renderDash(){
+ const r=await fetch('/api/bookings',{headers:{'x-pin':pin}});
+ if(!r.ok){pin='';sessionStorage.removeItem('pin');alert('الكود غلط');return showOwner();}
+ const rows=await r.json();const today=fmtD(new Date());
+ const todayRows=rows.filter(b=>b.date==today&&b.status=='confirmed');
+ const revenue=todayRows.reduce((a,b)=>a+b.price,0);
+ const upcoming=rows.filter(b=>b.date>=today);
+ app.innerHTML=`<div class="wrap"><h2>لوحة المحل</h2>
+ <div class="stat"><div><b>${todayRows.length}</b><span>حجوزات اليوم</span></div>
+ <div><b>${revenue}</b><span>إيراد اليوم ر.ق</span></div>
+ <div><b>${upcoming.filter(b=>b.status=='confirmed').length}</b><span>حجوزات قادمة</span></div></div>
+ <h2>الحجوزات</h2>
+ ${upcoming.length?upcoming.map(b=>`<div class="bk"><div class="row">
+   <b>${b.name}</b><span class="tag ${b.status}">${b.status=='confirmed'?'مؤكد':b.status=='done2'?'تمت':'ملغي'}</span></div>
+   <small>${b.ref} · ${b.service} · ${b.date} · ${b.time} · ${b.price} ر.ق · ${b.phone}</small>
+   ${b.status=='confirmed'?`<div class="acts">
+     <button onclick="setStatus(${b.id},'done2')">تمت</button>
+     <button class="cancel" onclick="setStatus(${b.id},'cancelled')">إلغاء</button></div>`:''}
+ </div>`).join(''):'<p style="color:#888">لسه مفيش حجوزات. شارك لينك الصفحة مع عملائك.</p>'}
+ <button style="background:#2a2a2a;color:#eee" onclick="renderBooking()">رجوع لصفحة الحجز</button></div>`;
+}
+async function setStatus(id,status){
+ await fetch('/api/booking-status',{method:'POST',headers:{'Content-Type':'application/json','x-pin':pin},
+ body:JSON.stringify({id,status})});renderDash();}
+init();
+</script></body></html>
